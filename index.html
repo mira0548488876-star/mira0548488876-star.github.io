@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תיק עבודות - אוטומציה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #f1f5f9;
+    --bg-card: #ffffff;
+    --primary-sky: #0ea5e9;
+    --navy-header: #0284c7;
+    --dark-bg: #031329;
+    --text-dark: #0f172a;
+    --text-muted: #475569;
+    --card-border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Assistant', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-dark);
+    line-height: 1.7;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* אנימציות כדורים בהדר ובפוטר */
+  @keyframes riseUp {
+    0% {
+      opacity: 0;
+      transform: translateY(140px) scale(0.5);
+    }
+    100% {
+      opacity: 0.85;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-18px) scale(1.03); }
+  }
+
+  .glossy-sphere {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: riseUp 2s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatSlow 6s ease-in-out infinite 2s;
+    opacity: 0;
+  }
+
+  .b-main-1 {
+    width: 160px;
+    height: 160px;
+    top: -25px;
+    right: 4%;
+    background: radial-gradient(circle at 32% 22%, #ffffff 0%, #38bdf8 22%, #0284c7 55%, #031e3b 100%);
+    box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8), inset 12px 12px 18px rgba(255,255,255,0.95), 0 18px 30px rgba(0, 0, 0, 0.4);
+    animation-delay: 0.1s;
+  }
+
+  .b-main-2 {
+    width: 105px;
+    height: 105px;
+    bottom: -20px;
+    left: 6%;
+    background: radial-gradient(circle at 32% 22%, #ffffff 0%, #7dd3fc 25%, #0369a1 65%, #02182b 100%);
+    box-shadow: inset -8px -8px 16px rgba(0,0,0,0.7), inset 10px 10px 15px rgba(255,255,255,0.9);
+    animation-delay: 0.35s;
+  }
+
+  .b-main-3 {
+    width: 60px;
+    height: 60px;
+    top: 38%;
+    right: 28%;
+    background: radial-gradient(circle at 32% 22%, #ffffff 0%, #60a5fa 30%, #1d4ed8 70%, #091e42 100%);
+    box-shadow: inset -5px -5px 10px rgba(0,0,0,0.6), inset 6px 6px 10px rgba(255,255,255,0.85);
+    animation-delay: 0.6s;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* אנימציות כניסה מעניינות לכרטיסיות מציר X ו-Y */
+  /* ------------------------------------------------------------- */
+  @keyframes enterFromXY {
+    0% {
+      opacity: 0;
+      transform: translate(var(--startX, -40px), var(--startY, 50px)) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+  }
+
+  /* כרטיסיות הבסיס */
+  .card, .step-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    animation: enterFromXY 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0; /* מופעל רק דרך האנימציה */
+  }
+
+  .card:hover, .step-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    border-color: var(--primary-sky);
+    box-shadow: 0 12px 25px rgba(2, 132, 199, 0.12);
+  }
+
+  /* הגדרת כיוונים ועיכובים שונים לריבוע מיוחד בדינמיקת צירים X,Y */
+  .anim-left { --startX: -60px; --startY: 40px; animation-delay: 0.2s; }
+  .anim-right { --startX: 60px; --startY: 40px; animation-delay: 0.35s; }
+
+  .grid .card:nth-child(1) { --startX: -50px; --startY: 40px; animation-delay: 0.3s; }
+  .grid .card:nth-child(2) { --startX: -25px; --startY: 60px; animation-delay: 0.45s; }
+  .grid .card:nth-child(3) { --startX: 25px; --startY: 60px; animation-delay: 0.6s; }
+  .grid .card:nth-child(4) { --startX: 50px; --startY: 40px; animation-delay: 0.75s; }
+
+  .steps-container .step-card:nth-child(1) { --startX: -40px; --startY: 30px; animation-delay: 0.4s; }
+  .steps-container .step-card:nth-child(2) { --startX: -20px; --startY: 50px; animation-delay: 0.55s; }
+  .steps-container .step-card:nth-child(3) { --startX: 0px; --startY: 60px; animation-delay: 0.7s; }
+  .steps-container .step-card:nth-child(4) { --startX: 20px; --startY: 50px; animation-delay: 0.85s; }
+  .steps-container .step-card:nth-child(5) { --startX: 40px; --startY: 30px; animation-delay: 1.0s; }
+
+  .container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Header */
+  header {
+    background: radial-gradient(circle at top right, #072b54 0%, var(--dark-bg) 100%);
+    color: #ffffff;
+    padding: 95px 0 75px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 4px solid var(--primary-sky);
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(14, 165, 233, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 3.1rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: #ffffff;
+  }
+
+  h1 span {
+    color: #38bdf8;
+  }
+
+  header p {
+    font-size: 1.2rem;
+    color: #94a3b8;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--dark-bg);
+    margin: 50px 0 20px;
+    border-right: 4px solid var(--primary-sky);
+    padding-right: 12px;
+  }
+
+  .about-card p {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+  }
+
+  .about-card p:last-child { margin-bottom: 0; }
+  .about-card strong { color: var(--navy-header); }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tag {
+    background-color: #e0f2fe;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .tag.featured {
+    background-color: var(--dark-bg);
+    color: #ffffff;
+    border-color: var(--dark-bg);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+  }
+
+  .spec-card h3 {
+    font-size: 1.2rem;
+    color: var(--navy-header);
+    margin-bottom: 10px;
+  }
+
+  .spec-card p {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  .steps-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  .step-card {
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .step-num {
+    font-weight: 800;
+    color: var(--primary-sky);
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* פרויקטים חיים - טפסים ו-Webhooks מ-n8n */
+  /* ------------------------------------------------------------- */
+  .demo-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .demo-link {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary-sky), var(--navy-header));
+    color: #ffffff;
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+  }
+
+  .demo-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(2, 132, 199, 0.35);
+  }
+
+  .api-card {
+    margin-top: 20px;
+    --startX: 0px;
+    --startY: 50px;
+    animation-delay: 0.5s;
+  }
+
+  .api-card h3 {
+    font-size: 1.2rem;
+    color: var(--navy-header);
+    margin-bottom: 10px;
+  }
+
+  .api-card > p {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 16px;
+  }
+
+  .endpoint-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .endpoint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 7px 12px;
+    text-decoration: none;
+    direction: ltr;
+  }
+
+  .endpoint code {
+    font-family: 'Courier New', monospace;
+    font-size: 0.88rem;
+    color: #0369a1;
+    font-weight: 700;
+  }
+
+  .method {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  .method.get { background-color: var(--primary-sky); color: #ffffff; }
+  .method.post { background-color: var(--dark-bg); color: #ffffff; }
+
+  a.endpoint {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  a.endpoint:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-sky);
+  }
+
+  .endpoint-result {
+    margin-top: 16px;
+    background-color: var(--dark-bg);
+    border-radius: 10px;
+    padding: 16px;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .endpoint-result-title {
+    color: #7dd3fc;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    direction: rtl;
+    text-align: right;
+  }
+
+  .endpoint-result-title code {
+    font-family: 'Courier New', monospace;
+    color: #ffffff;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+
+  .endpoint-result pre {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+  }
+
+  footer {
+    margin-top: 80px;
+    background: var(--dark-bg);
+    color: #64748b;
+    text-align: center;
+    padding: 35px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .footer-sphere {
+    width: 90px;
+    height: 90px;
+    top: -20px;
+    left: 10%;
+    background: radial-gradient(circle at 32% 22%, #ffffff 0%, #38bdf8 25%, #0284c7 65%, #031e3b 100%);
+    box-shadow: inset -8px -8px 16px rgba(0,0,0,0.7), inset 10px 10px 15px rgba(255,255,255,0.9);
+    animation-delay: 1.1s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- כדורים מבריקים בהדר בלבד -->
+  <div class="glossy-sphere b-main-1"></div>
+  <div class="glossy-sphere b-main-2"></div>
+  <div class="glossy-sphere b-main-3"></div>
+
+  <div class="container" style="text-align: center;">
+    <div class="badge">תיק עבודות לימודי</div>
+    <h1>פיתוח <span>אוטומציות & AI</span></h1>
+    <p>פתרונות אוטומציה, אינטגרציות ו-AI עם דגש על n8n</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <h2 class="section-title">אודות</h2>
+  <div class="card about-card anim-left">
+    <p>
+      במסגרת לימודי האוטומציה רכשתי ניסיון בתכנון, בנייה והטמעה של תהליכי אוטומציה לייעול תהליכי עבודה וחיבור בין מערכות. תחום ההתמחות המרכזי שלי הוא <strong>n8n</strong>, שבאמצעותו בניתי Workflows המשלבים Webhooks, REST API, JSON, תנאים, לוגיקה, אינטגרציות ושירותי AI.
+    </p>
+    <p>
+      בנוסף למדתי עבודה עם Origami, כלי AI כגון Claude ו-Claude Code, מערכות דיוור, ומערכות טלפוניה כחלק מפתרונות אוטומציה מקצה לקצה.
+    </p>
+  </div>
+
+  <h2 class="section-title">טכנולוגיות</h2>
+  <div class="card anim-right">
+    <div class="tags-container">
+      <span class="tag featured">n8n</span>
+      <span class="tag">Origami</span>
+      <span class="tag">Claude</span>
+      <span class="tag">Claude Code</span>
+      <span class="tag">REST API</span>
+      <span class="tag">Webhooks</span>
+      <span class="tag">HTTP</span>
+      <span class="tag">JSON</span>
+      <span class="tag">AI Automation</span>
+      <span class="tag">מערכות דיוור</span>
+      <span class="tag">מערכות טלפוניה</span>
+    </div>
+  </div>
+
+  <h2 class="section-title">תחומי התמחות</h2>
+  <div class="grid">
+    <div class="card spec-card">
+      <h3>n8n</h3>
+      <p>פיתוח Workflows, חיבור שירותים, בניית אוטומציות מורכבות, טיפול בשגיאות, עבודה עם APIs, Webhooks, Triggerים ותהליכים עסקיים.</p>
+    </div>
+    <div class="card spec-card">
+      <h3>Origami</h3>
+      <p>היכרות עם בניית תהליכים עסקיים ואינטגרציות בין מערכות לצורך אוטומציה וניהול זרימות עבודה.</p>
+    </div>
+    <div class="card spec-card">
+      <h3>Claude ו-Claude Code</h3>
+      <p>שימוש בכלי AI לכתיבת קוד, שיפור תהליכים, יצירת סקריפטים, ניתוח מידע וסיוע בפיתוח פתרונות אוטומציה.</p>
+    </div>
+    <div class="card spec-card">
+      <h3>טלפוניה ודיוור</h3>
+      <p>שילוב מערכות לשליחת הודעות, מיילים, התראות והפעלת תהליכים אוטומטיים בהתאם לאירועים עסקיים.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">פרויקטים חיים</h2>
+  <div class="grid">
+    <div class="card spec-card">
+      <h3>הזמנת שולחן</h3>
+      <p>טופס הזמנה חי במסעדה הכולל בחירת תאריך, שעה ומספר סועדים, בעיצוב Custom CSS מלא – מחובר ל-Workflow פעיל ב-n8n.</p>
+      <div class="demo-links">
+        <a class="demo-link" href="https://mira1.prodocstalmidim.com/form/de5b73ef-c319-43f1-9dcb-a85d5be96892" target="_blank" rel="noopener">פתיחת הטופס ↗</a>
+      </div>
+    </div>
+    <div class="card spec-card">
+      <h3>מערכת הרשמה דו-שלבית</h3>
+      <p>תהליך הרשמה רב-שלבי עם ולידציה, שדות חובה ועיצוב מותאם אישית – כל שלב מוזן ל-Workflow ממשיך.</p>
+      <div class="demo-links">
+        <a class="demo-link" href="https://mira1.prodocstalmidim.com/form/a9cd3256-2390-4825-b6e3-5ced4822c6ac" target="_blank" rel="noopener">שלב 1 ↗</a>
+        <a class="demo-link" href="https://mira1.prodocstalmidim.com/form/460a5f3a-076b-4293-88c9-185645a28f87" target="_blank" rel="noopener">שלב 2 ↗</a>
+      </div>
+    </div>
+    <div class="card spec-card">
+      <h3>משוב על אירוע</h3>
+      <p>טופס איסוף משוב עם דירוג ושדות פתוחים, המפעיל אוטומציית עיבוד ותיעוד של התשובות.</p>
+      <div class="demo-links">
+        <a class="demo-link" href="https://mira1.prodocstalmidim.com/form/c8eb9754-8602-4187-b382-2d80adc241a3" target="_blank" rel="noopener">פתיחת הטופס ↗</a>
+      </div>
+    </div>
+    <div class="card spec-card">
+      <h3>הרשמה לקורס</h3>
+      <p>טופס הרשמה לקורס עם בחירת רמת ניסיון ורמת אנגלית, המפעיל אוטומציית הודעת אישור אוטומטית.</p>
+      <div class="demo-links">
+        <a class="demo-link" href="https://mira1.prodocstalmidim.com/form/6aab4b0d-a6f2-49ce-97c3-1da22631acd6" target="_blank" rel="noopener">פתיחת הטופס ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card api-card">
+    <h3>API & Webhooks</h3>
+    <p>נקודות קצה (Endpoints) פעילות ב-n8n המדגימות בניית REST API מלא: שליפת נתונים, יצירה ומחיקה, ניהול הזמנות ומערכות עסקיות.</p>
+    <div class="endpoint-list">
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/food" target="_blank" rel="noopener"><span class="method get">GET</span><code>/webhook/food</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/get-all-cars" target="_blank" rel="noopener"><span class="method get">GET</span><code>/webhook/get-all-cars</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/get-single-car" target="_blank" rel="noopener"><span class="method get">GET</span><code>/webhook/get-single-car</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/delete-car" data-method="POST"><span class="method post">POST</span><code>/webhook/delete-car</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/event-booking" data-method="POST"><span class="method post">POST</span><code>/webhook/event-booking</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/gym-system" data-method="POST"><span class="method post">POST</span><code>/webhook/gym-system</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/turkey-order" data-method="POST"><span class="method post">POST</span><code>/webhook/turkey-order</code></a>
+      <a class="endpoint" href="https://mira1.prodocstalmidim.com/webhook/park-tickets" data-method="POST"><span class="method post">POST</span><code>/webhook/park-tickets</code></a>
+    </div>
+    <div id="endpoint-result" class="endpoint-result" hidden>
+      <div class="endpoint-result-title">תשובת השרת: <code id="endpoint-result-url"></code></div>
+      <pre id="endpoint-result-body"></pre>
+    </div>
+  </div>
+
+  <h2 class="section-title">תהליך העבודה</h2>
+  <div class="steps-container">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <p>ניתוח ואפיון התהליך העסקי.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <p>תכנון Workflow ובחירת אינטגרציות.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <p>פיתוח ב-n8n וחיבור APIs ושירותים.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <p>בדיקות, טיפול בשגיאות ואופטימיזציה.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">05</div>
+      <p>הטמעה ותיעוד.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // קישורי POST: דפדפן לא שולח POST דרך קישור רגיל, לכן שולחים fetch ומציגים את התשובה בדף
+  document.querySelectorAll('a.endpoint[data-method="POST"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      var resultBox = document.getElementById('endpoint-result');
+      var urlEl = document.getElementById('endpoint-result-url');
+      var bodyEl = document.getElementById('endpoint-result-body');
+      var path = new URL(link.href).pathname;
+      resultBox.hidden = false;
+      urlEl.textContent = 'POST ' + path;
+      bodyEl.textContent = '...שולח בקשה';
+      fetch(link.href, { method: 'POST' })
+        .then(function (response) {
+          return response.text().then(function (text) {
+            var body = text;
+            try { body = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+            bodyEl.textContent = 'HTTP ' + response.status + '\n' + body;
+          });
+        })
+        .catch(function (error) {
+          bodyEl.textContent = 'שגיאת רשת: ' + error.message;
+        });
+    });
+  });
+</script>
+
+<footer>
+  <div class="glossy-sphere footer-sphere"></div>
+  <div class="container">
+    Automation Portfolio © 2026
+  </div>
+</footer>
+
+</body>
+</html>
